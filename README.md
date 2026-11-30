@@ -76,12 +76,13 @@ The joint-channel percentile stretch and the multi-scale tiling nodes this plugi
 
 | up to 0.3.x | cuvis-ai built-in |
 |---|---|
-| `cuvis_ai_steervit.node.stretch.JointPercentileStretch` | `cuvis_ai.node.normalization.PercentileNormalizer` with `norm_mode: per_frame`, `per_frame_quantiles: true`, `joint_channels: true` (and `quantize_levels: 255` for the 8-bit levels the SteerViT feature banks were fitted on); the same output bit for bit |
+| `cuvis_ai_steervit.node.stretch.JointPercentileStretch` | `cuvis_ai.node.normalization.PercentileNormalizer` with `n_channels: 3`, `norm_mode: per_frame`, `per_frame_quantiles: true`, `joint_channels: true`, `quantile_low: 0.02`, `quantile_high: 0.98` (the old 2.0 and 98.0 as fractions), `eps: 1.0e-06` (and `quantize_levels: 255` for the 8-bit levels the SteerViT feature banks were fitted on); the same output bit for bit |
 | `cuvis_ai_steervit.node.tiling.ImageTiler` | `cuvis_ai.node.tiling.ImageTiler` |
 | `cuvis_ai_steervit.node.tiling.GridStitcher` | `cuvis_ai.node.tiling.GridStitcher` |
 
-cuvis-ai's `migrate-plugin-nodes` rewrites a pipeline yaml and its `.pt` from the old classes to
-the built-ins. With `ImageTiler(tiles=2)` in front of it the extractor sees the four tiles as one
+cuvis-ai's `migrate-plugin-nodes` command, shipped since cuvis-ai 0.21.0 (the built-ins themselves
+exist since 0.19.1), rewrites a pipeline yaml and its `.pt` from the old classes to the built-ins.
+With `ImageTiler(tiles=2)` in front of it the extractor sees the four tiles as one
 batch and its patch grid becomes 48 x 48 instead of 24 x 24, so a small object no longer shares
 its patch with the surrounding context. A multi-scale feature bank runs the same prompt at two
 scales and averages the calibrated maps:
