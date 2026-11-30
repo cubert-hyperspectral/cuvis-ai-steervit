@@ -344,6 +344,35 @@ def test_a_failed_engine_load_names_gpu_memory_before_a_rebuild(
     assert ("(204 of 8192 MiB GPU memory free)" in str(info.value)) == memory_known
 
 
+def test_a_failed_execution_context_names_gpu_memory(fake_trt, monkeypatch, tmp_path):
+    """TensorRT returns None from create_execution_context on a nearly full GPU; that must raise."""
+
+    class Engine:
+        num_io_tensors = 1
+
+        def create_execution_context(self):
+            return None
+
+    class Runtime:
+        def __init__(self, logger):
+            self.logger = logger
+
+        def deserialize_cuda_engine(self, blob):
+            return Engine()
+
+    fake_trt.Runtime = Runtime
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
+    monkeypatch.setattr(torch.cuda, "device", lambda device: contextlib.nullcontext())
+    monkeypatch.setattr(torch.cuda, "Stream", lambda device: object())
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda device=None: (204 * 2**20, 8192 * 2**20))
+    path = tmp_path / "x.engine"
+    path.write_bytes(b"engine")
+    with pytest.raises(
+        RuntimeError, match="GPU ran out of memory creating the TensorRT execution context"
+    ):
+        trt_engine.TensorRTEngine(str(path), "cuda")
+
+
 # ------------------------------------------------------------------ export and build
 def test_export_leaves_the_node_model_as_it_was(fake_loader, tmp_path):
     pytest.importorskip("onnx")

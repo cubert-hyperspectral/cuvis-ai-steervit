@@ -11,6 +11,8 @@
   freed but held by PyTorch (reserved 4644 MiB, allocated 2191 MiB).
 - Fixed the error of a failed engine load sending users off to rebuild the engine when the GPU had
   run out of memory: it now gives the free GPU memory and names both causes, out of memory first.
+  A failed execution context, which TensorRT also returns as `None` on a nearly full GPU, now
+  reports the same free memory and cause instead of raising an `AttributeError` on the next line.
 
 ## 0.3.1 - 2026-10-16
 

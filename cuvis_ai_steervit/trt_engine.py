@@ -282,6 +282,13 @@ class TensorRTEngine:
                 "(python -m cuvis_ai_steervit.trt_engine build-pipeline ...)."
             )
         self._context = self._engine.create_execution_context()
+        if self._context is None:
+            raise RuntimeError(
+                f"TensorRT could not create an execution context for {path}"
+                f"{_free_memory_note(self.device)}. The GPU ran out of memory creating the "
+                "TensorRT execution context: free memory on this GPU (fewer models or "
+                "pipelines) and load it again."
+            )
         inputs: dict[str, tuple[torch.dtype, tuple[int, ...]]] = {}
         self.outputs: dict[str, Tensor] = {}
         for i in range(self._engine.num_io_tensors):
