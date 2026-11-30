@@ -56,8 +56,8 @@ nodes:
   - name: steervit
     class_name: cuvis_ai_steervit.node.steervit.SteerViTExtractor
     hparams:
-      checkpoint: steervit_dinov2_base.pth
-      hf_repo: JonaRuthardt/SteerViT
+      checkpoint: steervit_dinov2_commercial_base.pth
+      hf_repo: cubert-gmbh/steervit-commercial
       prompts:                  # zero-shot map ensemble ("the anomaly in the <object>" phrasings)
         - the anomaly in the walnuts
         - an anomaly in the walnuts

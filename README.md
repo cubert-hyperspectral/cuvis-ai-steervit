@@ -33,9 +33,9 @@ Requires `cuvis-ai-core >= 0.17.4` and `cuvis-ai-schemas >= 0.12.0` on Python 3.
 
 | hparam | default | meaning |
 |---|---|---|
-| `checkpoint` | `steervit_dinov2_base.pth` | local checkpoint path, or its filename in `hf_repo`; the default is the original checkpoint (research use per its upstream model card), `steervit_dinov2_commercial_small.pth` / `steervit_dinov2_commercial_base.pth` are the commercial ones (Apache-2.0, see below) |
-| `hf_repo` | `JonaRuthardt/SteerViT` | Hugging Face repository the checkpoint is fetched from; the default, `cubert-gmbh/steervit-commercial` (commercial checkpoints) and the former mirror `cubert-gmbh/steervit` resolve through the model-weight registry |
-| `hf_revision` | `4468b691…` (validated commit) | commit of `hf_repo` the checkpoint is fetched at; `8c2a0918…` for `cubert-gmbh/steervit-commercial`; set it (or `null` for the default branch) together with another `hf_repo` |
+| `checkpoint` | `steervit_dinov2_commercial_base.pth` | local checkpoint path, or its filename in `hf_repo`; the default is the commercial base checkpoint (Apache-2.0), `steervit_dinov2_commercial_small.pth` is the smaller commercial one, and the original `steervit_dinov2_base.pth` (the default before 0.4.0) is for research use per its upstream model card (see below) |
+| `hf_repo` | `cubert-gmbh/steervit-commercial` | Hugging Face repository the checkpoint is fetched from; the default (commercial checkpoints), `JonaRuthardt/SteerViT` (the original checkpoint) and the former mirror `cubert-gmbh/steervit` resolve through the model-weight registry |
+| `hf_revision` | `8c2a0918…` (pinned commit) | commit of `hf_repo` the checkpoint is fetched at; `4468b691…` for `JonaRuthardt/SteerViT`; set it (or `null` for the default branch) together with another `hf_repo` |
 | `prompts` | `["the anomaly in the object"]` | prompt ensemble of the zero-shot map (one backbone pass each); `"the anomaly in the <object>"` phrasings work best |
 | `feature_prompt` | `null` | prompt steering `features`; `null` = `prompts[0]`; a prompt outside `prompts` costs one extra pass |
 | `topk_frac` | 0.001 | pixel fraction averaged into `anomaly_score` |
@@ -169,9 +169,9 @@ model-weight registry (commit-pinned, sha256-verified, no token needed):
 
 | registry name | repository | size | licence |
 |---|---|---|---|
-| `steervit_dinov2_base` | `JonaRuthardt/SteerViT` (original SteerViT checkpoint, the default) | 93 MB | research use per the upstream model card |
+| `steervit_dinov2_base` | `JonaRuthardt/SteerViT` (original SteerViT checkpoint; option, the default before 0.4.0) | 93 MB | research use per the upstream model card |
 | `steervit_dinov2_commercial_small` | `cubert-gmbh/steervit-commercial` (commercial checkpoint, ViT-S/14, 384-d features; option) | 48 MB | Apache-2.0 |
-| `steervit_dinov2_commercial_base` | `cubert-gmbh/steervit-commercial` (commercial checkpoint, ViT-B/14, 768-d features; option) | 92 MB | Apache-2.0 |
+| `steervit_dinov2_commercial_base` | `cubert-gmbh/steervit-commercial` (commercial checkpoint, ViT-B/14, 768-d features; the default) | 92 MB | Apache-2.0 |
 | `vit_base_patch14_dinov2_lvd142m` | `cubert-gmbh/vit_base_patch14_dinov2.lvd142m` (DINOv2 ViT-B/14 trunk) | 346 MB | Apache-2.0 |
 | `roberta_large` | `cubert-gmbh/roberta-large` (text encoder and tokenizer files) | 1.42 GB | MIT |
 
@@ -179,7 +179,7 @@ Online, the first construction fetches them into the shared cache. An offline de
 (`HF_HUB_OFFLINE=1`, e.g. a CuvisNEXT child environment) provisions them once:
 
 ```bash
-uv run download-model download --plugins-dir . steervit_dinov2_base vit_base_patch14_dinov2_lvd142m roberta_large
+uv run download-model download --plugins-dir . steervit_dinov2_commercial_base vit_base_patch14_dinov2_lvd142m roberta_large
 ```
 
 `--plugins-dir .` names the directory that holds this `plugins.yaml`: the CLI reads weight rows

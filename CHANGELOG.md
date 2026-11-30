@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+- Changed the default checkpoint of `SteerViTExtractor` to the commercial base checkpoint, `steervit_dinov2_commercial_base.pth` from `cubert-gmbh/steervit-commercial` at 8c2a0918 (Apache-2.0). The original `steervit_dinov2_base.pth` from `JonaRuthardt/SteerViT` is marked for research use by its upstream model card since 9 Oct 2026. The registry's default row moves with it, so CuvisNEXT and `download-model` provision the commercial checkpoint. The features differ: a pipeline that names no checkpoint now gets the commercial features and refits its memory banks. Saved pipelines record their checkpoint and keep loading the original; a yaml that names the original file resolves to it under every default revision, and one that names `JonaRuthardt/SteerViT` without a file gets the default checkpoint.
+- Changed the two examples to the commercial base checkpoint.
+
 ## 0.3.1 - 2026-10-16
 
 ### Added
