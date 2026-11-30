@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.4.0 - 2026-11-30
+
 ### Removed
 - Removed `JointPercentileStretch`, `ImageTiler` and `GridStitcher`, which are cuvis-ai built-ins
   since cuvis-ai 0.19.1: `cuvis_ai.node.normalization.PercentileNormalizer` (`norm_mode: per_frame`,
