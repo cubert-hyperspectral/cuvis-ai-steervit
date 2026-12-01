@@ -12,13 +12,14 @@ encodes the prompts.
 
 Checkpoints, chosen by the node's ``checkpoint`` (and ``hf_repo``):
 
-- ``steervit_dinov2_base``, the original base checkpoint (the default and the one the
-  published pipelines were validated with), served from ``JonaRuthardt/SteerViT`` at its
-  validated commit. Its upstream model card marks it for research use since 9 Oct 2026.
-- ``steervit_dinov2_commercial_small`` and ``steervit_dinov2_commercial_base``, the
+- ``steervit_dinov2_commercial_base`` and ``steervit_dinov2_commercial_small``, the
   checkpoints the authors publish for commercial use under Apache-2.0, from the unchanged
-  mirror ``cubert-gmbh/steervit-commercial``. Their features differ from the original's,
-  so a pipeline that switches refits its memory banks and re-validates.
+  mirror ``cubert-gmbh/steervit-commercial``. The base one is the default since 0.4.0.
+- ``steervit_dinov2_base``, the original base checkpoint (the default before 0.4.0 and the
+  one the published pipelines were validated with), served from ``JonaRuthardt/SteerViT`` at
+  its validated commit. Its upstream model card marks it for research use since 9 Oct 2026.
+  Its features differ from the commercial ones, so a pipeline that switches refits its
+  memory banks and re-validates.
 
 The DINOv2 ViT-B/14 trunk and RoBERTa-large are byte-identical mirrors under
 ``cubert-gmbh`` of ``timm/vit_base_patch14_dinov2.lvd142m`` and ``FacebookAI/roberta-large``
@@ -69,7 +70,6 @@ WEIGHTS: tuple[PluginWeightEntry, ...] = (
         license_file=None,
         aliases=["steervit_dinov2_base.pth"],
         selected_by="checkpoint",
-        default=True,
         description=(
             "Original SteerViT checkpoint, DINOv2 base variant: the prompt connector, the "
             "gated cross-attention layers and the segmentation head (JonaRuthardt/SteerViT "
@@ -111,6 +111,7 @@ WEIGHTS: tuple[PluginWeightEntry, ...] = (
         license_file="LICENSE",
         aliases=["steervit_dinov2_commercial_base.pth"],
         selected_by="checkpoint",
+        default=True,
         description=(
             "Commercial SteerViT checkpoint, DINOv2 base variant (ViT-B/14 trunk, 768-d "
             "features), published by the authors under Apache-2.0 (mirror of "

@@ -35,8 +35,8 @@ nodes:
   - name: steervit
     class_name: cuvis_ai_steervit.node.steervit.SteerViTExtractor
     hparams:
-      checkpoint: steervit_dinov2_base.pth
-      hf_repo: JonaRuthardt/SteerViT
+      checkpoint: steervit_dinov2_commercial_base.pth
+      hf_repo: cubert-gmbh/steervit-commercial
       prompts:
         - the anomaly in the <object>     # replace <object> by the product name, e.g. "walnuts"
         - an anomaly in the <object>

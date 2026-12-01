@@ -1,7 +1,8 @@
-"""Real-weights parity (slow): the node, built from the published checkpoint in THIS environment,
+"""Real-weights parity (slow): the node, built from the original checkpoint in THIS environment,
 reproduces the golden reference computed with the same weights in the validated reference
 environment (steervit 0.2.0 install, transformers 4.x, CPU). Guards the preprocessing, the
-prompt batching and the transformers-major compatibility at once.
+prompt batching and the transformers-major compatibility at once. The golden reference predates
+the commercial default (0.4.0), so the node names the original checkpoint explicitly.
 
 Run with ``pytest -m slow``; the checkpoint, the timm DINOv2 trunk and RoBERTa-large come from
 cuvis-ai-core's model-weight registry (the ``cubert-gmbh`` mirrors): provisioned in the model cache
@@ -16,7 +17,12 @@ from pathlib import Path
 import pytest
 import torch
 
-from cuvis_ai_steervit.node.steervit import SteerViTExtractor
+from cuvis_ai_steervit.node.steervit import (
+    ORIGINAL_CHECKPOINT,
+    UPSTREAM_HF_REPO,
+    UPSTREAM_HF_REVISION,
+    SteerViTExtractor,
+)
 
 pytestmark = pytest.mark.slow
 
@@ -33,7 +39,13 @@ def golden() -> dict:
 @pytest.fixture(scope="module")
 def node(golden) -> SteerViTExtractor:
     try:
-        return SteerViTExtractor(prompts=golden["prompts"], name="sv").eval()
+        return SteerViTExtractor(
+            checkpoint=ORIGINAL_CHECKPOINT,
+            hf_repo=UPSTREAM_HF_REPO,
+            hf_revision=UPSTREAM_HF_REVISION,
+            prompts=golden["prompts"],
+            name="sv",
+        ).eval()
     except Exception as exc:  # noqa: BLE001 - offline machines skip rather than fail
         pytest.skip(f"SteerViT weights unavailable: {exc}")
 
