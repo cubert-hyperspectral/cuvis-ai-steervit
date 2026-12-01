@@ -6,6 +6,31 @@
 - Changed the default checkpoint of `SteerViTExtractor` to the commercial base checkpoint, `steervit_dinov2_commercial_base.pth` from `cubert-gmbh/steervit-commercial` at 8c2a0918 (Apache-2.0). The original `steervit_dinov2_base.pth` from `JonaRuthardt/SteerViT` is marked for research use by its upstream model card since 9 Oct 2026. The registry's default row moves with it, so CuvisNEXT and `download-model` provision the commercial checkpoint. The features differ: a pipeline that names no checkpoint now gets the commercial features and refits its memory banks. Saved pipelines record their checkpoint and keep loading the original; a yaml that names the original file resolves to it under every default revision, and one that names `JonaRuthardt/SteerViT` without a file gets the default checkpoint.
 - Changed the two examples to the commercial base checkpoint.
 
+## 0.4.0 - 2026-11-30
+
+### Removed
+- Removed `JointPercentileStretch`, `ImageTiler` and `GridStitcher`, which are cuvis-ai built-ins
+  since cuvis-ai 0.19.1: `cuvis_ai.node.normalization.PercentileNormalizer` (`norm_mode: per_frame`,
+  `per_frame_quantiles: true`, `joint_channels: true`) gives the stretch bit for bit, and
+  `cuvis_ai.node.tiling.ImageTiler` / `GridStitcher` the tiling. cuvis-ai's `migrate-plugin-nodes`
+  rewrites a pipeline and its `.pt`; a pipeline that still names the old classes needs a 0.3.x
+  release. There was no deprecation release.
+
+### Changed
+- The examples run the stretch and the bank normalisers on the cuvis-ai built-ins.
+
+### Fixed
+- Fixed `backend: tensorrt` running out of GPU memory when a node loads its engine at its first
+  frame on a nearly full GPU: TensorRT allocates outside PyTorch's caching allocator, so the blocks
+  PyTorch had freed but still held were out of its reach. Loading an engine now hands those blocks
+  back first (`torch.cuda.empty_cache()`), and so does a build after the ONNX export. On an 8 GB
+  RTX 2070 Max-Q a pipeline with four TensorRT nodes failed at its fourth engine, with about 2.4 GB
+  freed but held by PyTorch (reserved 4644 MiB, allocated 2191 MiB).
+- Fixed the error of a failed engine load sending users off to rebuild the engine when the GPU had
+  run out of memory: it now gives the free GPU memory and names both causes, out of memory first.
+  A failed execution context, which TensorRT also returns as `None` on a nearly full GPU, now
+  reports the same free memory and cause instead of raising an `AttributeError` on the next line.
+
 ## 0.3.1 - 2026-10-16
 
 ### Added
