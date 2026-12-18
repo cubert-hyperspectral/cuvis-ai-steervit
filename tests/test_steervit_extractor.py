@@ -353,17 +353,32 @@ def test_a_yaml_without_a_repository_or_a_revision_keeps_its_checkpoint(
         (mod.FORMER_MIRROR_HF_REPO, mod.FORMER_MIRROR_HF_REVISION),
     ],
 )
-def test_a_yaml_without_a_file_at_a_commit_before_0_5_0_gets_the_original(
-    monkeypatch, registry, no_hub, hf_repo, hf_revision
+def test_a_commercial_file_at_a_commit_before_0_5_0_is_never_swapped_for_the_original(
+    monkeypatch, tmp_path, registry, hf_repo, hf_revision
 ):
-    """Up to 0.4.0 the default file was the original. A yaml that names one of its repositories
-    and commits but no file was built on it, and the commercial files are not at those commits;
-    the node records the file it loads."""
-    loader = _Recorder()
-    monkeypatch.setattr(mod, "_build_steervit", loader)
+    """The commercial files are not at the commits of 0.4.0 and earlier. A yaml that names one of
+    those commits with a commercial file, or with no file (the default fills in the commercial
+    one), asks the hub for exactly that and fails there; the node never loads the original in its
+    place, whose features differ from what the yaml asked for."""
+    import huggingface_hub
+
+    calls = []
+
+    def _download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / "weights.pth")
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _download)
+    monkeypatch.setattr(mod, "_build_steervit", _Recorder())
     node = SteerViTExtractor(hf_repo=hf_repo, hf_revision=hf_revision, name="sv")
-    assert registry == ["steervit_dinov2_base"]
-    assert node.hparams["checkpoint"] == mod.ORIGINAL_CHECKPOINT
+    assert registry == [] and node.hparams["checkpoint"] == mod.COMMERCIAL_BASE_CHECKPOINT
+    assert calls == [
+        {
+            "repo_id": hf_repo,
+            "filename": mod.COMMERCIAL_BASE_CHECKPOINT,
+            "revision": hf_revision,
+        }
+    ]
 
 
 @pytest.mark.parametrize("hf_revision", [None, "main"])

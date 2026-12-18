@@ -103,15 +103,6 @@ _REGISTRY_CHECKPOINTS = {
         COMMERCIAL_BASE_CHECKPOINT,
     ): STEERVIT_COMMERCIAL_BASE,
 }
-# The repository and commit pairs a pipeline could name up to 0.4.0, when the original file was
-# the default; the commercial files are not at those commits.
-_ORIGINAL_ERA_SOURCES = frozenset(
-    {
-        (UPSTREAM_HF_REPO, UPSTREAM_HF_REVISION),
-        (UPSTREAM_HF_REPO, FORMER_MIRROR_HF_REVISION),
-        (FORMER_MIRROR_HF_REPO, FORMER_MIRROR_HF_REVISION),
-    }
-)
 # Model ids a checkpoint's config names that have a mirror, by registry name.
 _MIRRORED_TRUNKS = {"vit_base_patch14_dinov2.lvd142m": DINOV2_TRUNK}
 _MIRRORED_TEXT_ENCODERS = {"roberta-large": TEXT_ENCODER, "facebookai/roberta-large": TEXT_ENCODER}
@@ -146,16 +137,14 @@ def _tf32_matmul(enabled: bool) -> Iterator[None]:
 def _legacy_selection(checkpoint: str, hf_repo: str, hf_revision: str | None) -> tuple[str, str]:
     """The ``checkpoint`` and ``hf_repo`` a yaml written for 0.4.0 or earlier meant.
 
-    Since 0.5.0 a value the yaml leaves out takes the commercial default. A yaml that names the
-    original file but no repository meant the upstream repository, at whatever revision it names:
-    the commercial mirror never held the original file. A yaml that names a repository and commit
-    from before 0.5.0 but no file meant the original file, the default then. Any other selection
-    is returned unchanged.
+    Since 0.5.0 a repository the yaml leaves out is the commercial mirror, which never held the
+    original file: a yaml that names the original file but no repository meant the upstream
+    repository, at whatever revision it names. A named or defaulted commercial file is never
+    replaced by the original, whose features differ; at a commit from before 0.5.0 it is not
+    found and the node fails to load.
     """
     if checkpoint == ORIGINAL_CHECKPOINT and hf_repo == COMMERCIAL_HF_REPO:
         return checkpoint, UPSTREAM_HF_REPO
-    if checkpoint == COMMERCIAL_BASE_CHECKPOINT and (hf_repo, hf_revision) in _ORIGINAL_ERA_SOURCES:
-        return ORIGINAL_CHECKPOINT, hf_repo
     return checkpoint, hf_repo
 
 
