@@ -9,8 +9,14 @@ Paper:  Ruthardt, Gaur, Ramanan, Tapaswi, Asano. "Steerable Visual Representatio
 Licence: the upstream pyproject.toml declares `license = {text = "MIT"}`; the upstream repository
         ships no LICENSE file. The MIT terms as declared upstream apply to these five files; the
         rest of cuvis-ai-steervit is Apache-2.0 (see the repository LICENSE).
-Weights: steervit_dinov2_base.pth from https://huggingface.co/JonaRuthardt/SteerViT (Apache-2.0),
-        downloaded at node construction and stored in the pipeline weights afterwards.
+Weights: none ship with this package. The node's default checkpoint is
+        steervit_dinov2_commercial_base.pth from https://huggingface.co/cubert-gmbh/steervit-commercial
+        (Apache-2.0, an unchanged mirror of the authors' commercial checkpoints). The original
+        steervit_dinov2_base.pth from https://huggingface.co/JonaRuthardt/SteerViT is marked for
+        research use by its upstream model card since 9 Oct 2026; the node loads it only when a
+        pipeline names it. A checkpoint is downloaded at node construction and stored in the
+        pipeline weights afterwards, so a saved pipeline carries the license of the checkpoint
+        it names.
 Local changes: a provenance header per file and package-relative imports (`from steervit.x` ->
         `from .x`). Re-sync with tools/sync_vendor.py; the pinned ref lives in .upstream-sync.yml.
 
