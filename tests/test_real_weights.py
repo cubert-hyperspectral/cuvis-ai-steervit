@@ -85,3 +85,32 @@ def test_prompted_map_and_features_match_reference(node, golden):
     assert out["features"].shape == (1, node.grid_size, node.grid_size, f0.shape[1])
     assert torch.allclose(out["features"][0].reshape(-1, f0.shape[1]), f0, atol=1e-5)
     assert out["scores"].shape == (1, img.shape[1], img.shape[2], 1)
+
+
+def test_the_commercial_default_loads_every_checkpoint_tensor():
+    """The default node is built from the commercial base checkpoint. Every tensor of the file
+    reaches the model (the loader uses ``strict=False``, so a renamed key would be dropped without
+    an error), and a forward gives finite outputs of the documented shapes."""
+    from cuvis_ai_core.data.model_weights import ModelWeights, ModelWeightsMissingError
+
+    from cuvis_ai_steervit.weights import STEERVIT_COMMERCIAL_BASE
+
+    try:
+        node = SteerViTExtractor(name="sv").eval()
+        path = ModelWeights.resolve(STEERVIT_COMMERCIAL_BASE)
+    except ModelWeightsMissingError as exc:
+        pytest.skip(f"commercial SteerViT weights not provisioned: {exc}")
+    state = torch.load(path, map_location="cpu", weights_only=False)["state_dict"]
+    model_state = node._model.state_dict()
+    assert set(state) <= set(model_state), sorted(set(state) - set(model_state))
+    for key, value in state.items():
+        assert torch.equal(model_state[key], value), key
+
+    image = torch.rand(1, 120, 160, 3, generator=torch.Generator().manual_seed(0))
+    with torch.no_grad():
+        out = node.forward(rgb_image=image)
+    grid = node.grid_size
+    assert out["features"].shape == (1, grid, grid, 768)
+    assert out["scores"].shape == (1, 120, 160, 1)
+    assert out["anomaly_score"].shape == (1,)
+    assert all(torch.isfinite(value).all() for value in out.values())
