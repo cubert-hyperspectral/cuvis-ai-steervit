@@ -345,6 +345,54 @@ def test_a_yaml_without_a_repository_or_a_revision_keeps_its_checkpoint(
     assert registry == [row]
 
 
+@pytest.mark.parametrize(
+    ("hf_repo", "hf_revision"),
+    [
+        (mod.UPSTREAM_HF_REPO, mod.UPSTREAM_HF_REVISION),
+        (mod.UPSTREAM_HF_REPO, mod.FORMER_MIRROR_HF_REVISION),
+        (mod.FORMER_MIRROR_HF_REPO, mod.FORMER_MIRROR_HF_REVISION),
+    ],
+)
+def test_a_yaml_without_a_file_at_a_commit_before_0_5_0_gets_the_original(
+    monkeypatch, registry, no_hub, hf_repo, hf_revision
+):
+    """Up to 0.4.0 the default file was the original. A yaml that names one of its repositories
+    and commits but no file was built on it, and the commercial files are not at those commits;
+    the node records the file it loads."""
+    loader = _Recorder()
+    monkeypatch.setattr(mod, "_build_steervit", loader)
+    node = SteerViTExtractor(hf_repo=hf_repo, hf_revision=hf_revision, name="sv")
+    assert registry == ["steervit_dinov2_base"]
+    assert node.hparams["checkpoint"] == mod.ORIGINAL_CHECKPOINT
+
+
+@pytest.mark.parametrize("hf_revision", [None, "main"])
+def test_the_original_file_at_a_branch_without_a_repository_comes_from_upstream(
+    monkeypatch, tmp_path, registry, hf_revision
+):
+    """The commercial mirror never held the original file. A yaml that names it and a branch but
+    no repository downloads it from the upstream repository, as up to 0.4.0."""
+    import huggingface_hub
+
+    calls = []
+
+    def _download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / "steervit_dinov2_base.pth")
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _download)
+    monkeypatch.setattr(mod, "_build_steervit", _Recorder())
+    node = SteerViTExtractor(checkpoint=mod.ORIGINAL_CHECKPOINT, hf_revision=hf_revision, name="sv")
+    assert calls == [
+        {
+            "repo_id": mod.UPSTREAM_HF_REPO,
+            "filename": mod.ORIGINAL_CHECKPOINT,
+            "revision": hf_revision,
+        }
+    ]
+    assert registry == [] and node.hparams["hf_repo"] == mod.UPSTREAM_HF_REPO
+
+
 def test_another_repository_or_revision_downloads_from_the_hub(monkeypatch, tmp_path, registry):
     import huggingface_hub
 

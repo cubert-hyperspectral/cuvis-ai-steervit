@@ -86,10 +86,6 @@ _REGISTRY_CHECKPOINTS = {
     (UPSTREAM_HF_REPO, FORMER_MIRROR_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
     (UPSTREAM_HF_REPO, COMMERCIAL_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
     (FORMER_MIRROR_HF_REPO, COMMERCIAL_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
-    (COMMERCIAL_HF_REPO, COMMERCIAL_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
-    # A yaml that names the original file and one of its revisions but no repository.
-    (COMMERCIAL_HF_REPO, UPSTREAM_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
-    (COMMERCIAL_HF_REPO, FORMER_MIRROR_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
     (COMMERCIAL_HF_REPO, COMMERCIAL_HF_REVISION, COMMERCIAL_SMALL_CHECKPOINT): (
         STEERVIT_COMMERCIAL_SMALL
     ),
@@ -107,6 +103,15 @@ _REGISTRY_CHECKPOINTS = {
         COMMERCIAL_BASE_CHECKPOINT,
     ): STEERVIT_COMMERCIAL_BASE,
 }
+# The repository and commit pairs a pipeline could name up to 0.4.0, when the original file was
+# the default; the commercial files are not at those commits.
+_ORIGINAL_ERA_SOURCES = frozenset(
+    {
+        (UPSTREAM_HF_REPO, UPSTREAM_HF_REVISION),
+        (UPSTREAM_HF_REPO, FORMER_MIRROR_HF_REVISION),
+        (FORMER_MIRROR_HF_REPO, FORMER_MIRROR_HF_REVISION),
+    }
+)
 # Model ids a checkpoint's config names that have a mirror, by registry name.
 _MIRRORED_TRUNKS = {"vit_base_patch14_dinov2.lvd142m": DINOV2_TRUNK}
 _MIRRORED_TEXT_ENCODERS = {"roberta-large": TEXT_ENCODER, "facebookai/roberta-large": TEXT_ENCODER}
@@ -136,6 +141,22 @@ def _tf32_matmul(enabled: bool) -> Iterator[None]:
         yield
     finally:
         torch.set_float32_matmul_precision(previous)
+
+
+def _legacy_selection(checkpoint: str, hf_repo: str, hf_revision: str | None) -> tuple[str, str]:
+    """The ``checkpoint`` and ``hf_repo`` a yaml written for 0.4.0 or earlier meant.
+
+    Since 0.5.0 a value the yaml leaves out takes the commercial default. A yaml that names the
+    original file but no repository meant the upstream repository, at whatever revision it names:
+    the commercial mirror never held the original file. A yaml that names a repository and commit
+    from before 0.5.0 but no file meant the original file, the default then. Any other selection
+    is returned unchanged.
+    """
+    if checkpoint == ORIGINAL_CHECKPOINT and hf_repo == COMMERCIAL_HF_REPO:
+        return checkpoint, UPSTREAM_HF_REPO
+    if checkpoint == COMMERCIAL_BASE_CHECKPOINT and (hf_repo, hf_revision) in _ORIGINAL_ERA_SOURCES:
+        return ORIGINAL_CHECKPOINT, hf_repo
+    return checkpoint, hf_repo
 
 
 def _checkpoint_path(checkpoint: str, hf_repo: str, hf_revision: str | None) -> str:
@@ -429,9 +450,10 @@ class SteerViTExtractor(Node):
             )
         if engine_dir is not None and not str(engine_dir).strip():
             raise ValueError("SteerViTExtractor: engine_dir must be None or a non-empty path")
-        self.checkpoint = str(checkpoint)
-        self.hf_repo = str(hf_repo)
         self.hf_revision = str(hf_revision) if hf_revision is not None else None
+        self.checkpoint, self.hf_repo = _legacy_selection(
+            str(checkpoint), str(hf_repo), self.hf_revision
+        )
         self.prompts = prompts
         self.feature_prompt = str(feature_prompt) if feature_prompt is not None else None
         self.topk_frac = float(topk_frac)
