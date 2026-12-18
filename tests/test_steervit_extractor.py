@@ -316,6 +316,35 @@ def test_the_upstream_repository_without_a_file_gets_the_default_checkpoint(
     assert registry == ["steervit_dinov2_commercial_base"]
 
 
+@pytest.mark.parametrize(
+    ("hparams", "row"),
+    [
+        (
+            {"checkpoint": mod.ORIGINAL_CHECKPOINT, "hf_revision": mod.UPSTREAM_HF_REVISION},
+            "steervit_dinov2_base",
+        ),
+        (
+            {"checkpoint": mod.ORIGINAL_CHECKPOINT, "hf_revision": mod.FORMER_MIRROR_HF_REVISION},
+            "steervit_dinov2_base",
+        ),
+        (
+            {"checkpoint": mod.COMMERCIAL_SMALL_CHECKPOINT, "hf_repo": mod.UPSTREAM_HF_REPO},
+            "steervit_dinov2_commercial_small",
+        ),
+    ],
+)
+def test_a_yaml_without_a_repository_or_a_revision_keeps_its_checkpoint(
+    monkeypatch, registry, no_hub, hparams, row
+):
+    """A hand-written yaml may name the file and a revision but no repository, or the file and a
+    repository but no revision; the missing value takes the node default, which is the commercial
+    mirror and its commit since 0.5.0."""
+    loader = _Recorder()
+    monkeypatch.setattr(mod, "_build_steervit", loader)
+    SteerViTExtractor(name="sv", **hparams)
+    assert registry == [row]
+
+
 def test_another_repository_or_revision_downloads_from_the_hub(monkeypatch, tmp_path, registry):
     import huggingface_hub
 
