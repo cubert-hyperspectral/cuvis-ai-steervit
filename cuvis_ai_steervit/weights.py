@@ -14,8 +14,8 @@ Checkpoints, chosen by the node's ``checkpoint`` (and ``hf_repo``):
 
 - ``steervit_dinov2_commercial_base`` and ``steervit_dinov2_commercial_small``, the
   checkpoints the authors publish for commercial use under Apache-2.0, from the unchanged
-  mirror ``cubert-gmbh/steervit-commercial``. The base one is the default since 0.4.0.
-- ``steervit_dinov2_base``, the original base checkpoint (the default before 0.4.0 and the
+  mirror ``cubert-gmbh/steervit-commercial``. The base one is the default since 0.5.0.
+- ``steervit_dinov2_base``, the original base checkpoint (the default up to 0.4.0 and the
   one the published pipelines were validated with), served from ``JonaRuthardt/SteerViT`` at
   its validated commit. Its upstream model card marks it for research use since 9 Oct 2026.
   Its features differ from the commercial ones, so a pipeline that switches refits its

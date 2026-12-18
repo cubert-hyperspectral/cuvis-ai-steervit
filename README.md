@@ -33,7 +33,7 @@ Requires `cuvis-ai-core >= 0.17.4` and `cuvis-ai-schemas >= 0.12.0` on Python 3.
 
 | hparam | default | meaning |
 |---|---|---|
-| `checkpoint` | `steervit_dinov2_commercial_base.pth` | local checkpoint path, or its filename in `hf_repo`; the default is the commercial base checkpoint (Apache-2.0), `steervit_dinov2_commercial_small.pth` is the smaller commercial one, and the original `steervit_dinov2_base.pth` (the default before 0.4.0) is for research use per its upstream model card (see below) |
+| `checkpoint` | `steervit_dinov2_commercial_base.pth` | local checkpoint path, or its filename in `hf_repo`; the default is the commercial base checkpoint (Apache-2.0), `steervit_dinov2_commercial_small.pth` is the smaller commercial one, and the original `steervit_dinov2_base.pth` (the default up to 0.4.0) is for research use per its upstream model card (see below) |
 | `hf_repo` | `cubert-gmbh/steervit-commercial` | Hugging Face repository the checkpoint is fetched from; the default (commercial checkpoints), `JonaRuthardt/SteerViT` (the original checkpoint) and the former mirror `cubert-gmbh/steervit` resolve through the model-weight registry |
 | `hf_revision` | `8c2a0918…` (pinned commit) | commit of `hf_repo` the checkpoint is fetched at; `4468b691…` for `JonaRuthardt/SteerViT`; set it (or `null` for the default branch) together with another `hf_repo` |
 | `prompts` | `["the anomaly in the object"]` | prompt ensemble of the zero-shot map (one backbone pass each); `"the anomaly in the <object>"` phrasings work best |
@@ -149,7 +149,7 @@ model-weight registry (commit-pinned, sha256-verified, no token needed):
 
 | registry name | repository | size | licence |
 |---|---|---|---|
-| `steervit_dinov2_base` | `JonaRuthardt/SteerViT` (original SteerViT checkpoint; option, the default before 0.4.0) | 93 MB | research use per the upstream model card |
+| `steervit_dinov2_base` | `JonaRuthardt/SteerViT` (original SteerViT checkpoint; option, the default up to 0.4.0) | 93 MB | research use per the upstream model card |
 | `steervit_dinov2_commercial_small` | `cubert-gmbh/steervit-commercial` (commercial checkpoint, ViT-S/14, 384-d features; option) | 48 MB | Apache-2.0 |
 | `steervit_dinov2_commercial_base` | `cubert-gmbh/steervit-commercial` (commercial checkpoint, ViT-B/14, 768-d features; the default) | 92 MB | Apache-2.0 |
 | `vit_base_patch14_dinov2_lvd142m` | `cubert-gmbh/vit_base_patch14_dinov2.lvd142m` (DINOv2 ViT-B/14 trunk) | 346 MB | Apache-2.0 |

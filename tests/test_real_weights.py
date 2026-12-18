@@ -2,7 +2,7 @@
 reproduces the golden reference computed with the same weights in the validated reference
 environment (steervit 0.2.0 install, transformers 4.x, CPU). Guards the preprocessing, the
 prompt batching and the transformers-major compatibility at once. The golden reference predates
-the commercial default (0.4.0), so the node names the original checkpoint explicitly.
+the commercial default (0.5.0), so the node names the original checkpoint explicitly.
 
 Run with ``pytest -m slow``; the checkpoint, the timm DINOv2 trunk and RoBERTa-large come from
 cuvis-ai-core's model-weight registry (the ``cubert-gmbh`` mirrors): provisioned in the model cache

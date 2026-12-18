@@ -69,17 +69,17 @@ FORMER_MIRROR_HF_REPO = "cubert-gmbh/steervit"
 FORMER_MIRROR_HF_REVISION = "1a999b3147722af849e810c8c46f409b59ae1e7f"  # pragma: allowlist secret
 COMMERCIAL_SMALL_CHECKPOINT = "steervit_dinov2_commercial_small.pth"
 COMMERCIAL_BASE_CHECKPOINT = "steervit_dinov2_commercial_base.pth"
-# The default since 0.4.0 is the commercial base checkpoint (Apache-2.0); the original one is
+# The default since 0.5.0 is the commercial base checkpoint (Apache-2.0); the original one is
 # marked for research use by its upstream model card since 9 Oct 2026.
 DEFAULT_CHECKPOINT = COMMERCIAL_BASE_CHECKPOINT
 DEFAULT_HF_REPO = COMMERCIAL_HF_REPO
 DEFAULT_HF_REVISION = COMMERCIAL_HF_REVISION
 # (hf_repo, hf_revision, checkpoint) -> registry name of the checkpoints the registry serves.
 # Pipelines saved before `hf_revision` existed record the repository alone, so the revision takes
-# the node default: the upstream commit before 0.4.0, the commercial mirror's since. A yaml that
-# names the original file therefore resolves to it under every default revision, and one that
-# names the upstream repository without a file gets the default checkpoint, which the upstream
-# repository also holds (the mirror is an unchanged copy of it at 18469724).
+# the node default: the upstream commit up to 0.4.0, the commercial mirror's since 0.5.0. A yaml
+# that names the original file therefore resolves to it under every default revision, and one
+# that names the upstream repository without a file gets the default checkpoint, which the
+# upstream repository also holds (the mirror is an unchanged copy of it at 18469724).
 _REGISTRY_CHECKPOINTS = {
     (UPSTREAM_HF_REPO, UPSTREAM_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
     (FORMER_MIRROR_HF_REPO, FORMER_MIRROR_HF_REVISION, ORIGINAL_CHECKPOINT): STEERVIT_CHECKPOINT,
@@ -347,7 +347,7 @@ class SteerViTExtractor(Node):
             default is the commercial base checkpoint (Apache-2.0),
             ``steervit_dinov2_commercial_base.pth``; ``steervit_dinov2_commercial_small.pth`` is
             the smaller commercial one. The original ``steervit_dinov2_base.pth`` (the default
-            before 0.4.0) is marked for research use by its upstream model card; name it with
+            up to 0.4.0) is marked for research use by its upstream model card; name it with
             ``hf_repo="JonaRuthardt/SteerViT"`` to keep a pipeline built on it. The features
             differ, so a pipeline that switches refits its memory banks.
         hf_repo : Hugging Face repository the checkpoint is downloaded from when not a local path.

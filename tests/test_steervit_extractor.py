@@ -269,7 +269,7 @@ def test_the_upstream_file_saved_pipelines_name_resolves_to_the_mirror(
 ):
     """Pipelines saved before the mirror record the upstream repository and its pinned commit;
     pipelines saved while the mirror was the default may record its commit under the upstream
-    name; a yaml without a revision gets the default one (the commercial mirror's since 0.4.0)."""
+    name; a yaml without a revision gets the default one (the commercial mirror's since 0.5.0)."""
     loader = _Recorder()
     monkeypatch.setattr(mod, "_build_steervit", loader)
     SteerViTExtractor(
