@@ -3,7 +3,7 @@
 Side-effect free on purpose: this module only declares. ``cuvis_ai_steervit/__init__``
 registers the tuple with cuvis-ai-core's ``ModelWeights`` at import, and cuvis-ai's
 ``emit_metadata`` projects it into the plugin manifest's ``weights:`` block, so
-CuvisNEXT and the installer know what to provision without importing the plugin.
+CUVIS.NEXT and the installer know what to provision without importing the plugin.
 
 ``SteerViTExtractor`` builds its model from three files: a SteerViT checkpoint (the
 prompt connector, the gated cross-attention layers and the segmentation head), the

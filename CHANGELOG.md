@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Changed the product names in the README, the package description, a docstring and two comments to capitals (CUVIS.NEXT, CUVIS.AI).
+
 ### Fixed
 - Fixed the license statement of the vendored `NOTICE`, which still called the original `steervit_dinov2_base.pth` Apache-2.0. Its upstream model card marks it for research use since 9 Oct 2026. The `NOTICE` now names the commercial default `steervit_dinov2_commercial_base.pth` (Apache-2.0) and says that a saved pipeline stores the checkpoint it names, so it carries that checkpoint's license.
 
