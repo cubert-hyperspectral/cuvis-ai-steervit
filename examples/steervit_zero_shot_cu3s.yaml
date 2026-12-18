@@ -37,6 +37,7 @@ nodes:
     hparams:
       checkpoint: steervit_dinov2_commercial_base.pth
       hf_repo: cubert-gmbh/steervit-commercial
+      hf_revision: 8c2a0918038b0019d3bbf07e0883b40d24e4b3f6
       prompts:
         - the anomaly in the <object>     # replace <object> by the product name, e.g. "walnuts"
         - an anomaly in the <object>
