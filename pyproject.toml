@@ -1,7 +1,7 @@
 [project]
 name = "cuvis-ai-steervit"
 dynamic = ["version"]
-description = "SteerViT for Cuvis.AI: prompt-steered DINOv2 patch features and a zero-shot prompted anomaly map"
+description = "SteerViT for CUVIS.AI: prompt-steered DINOv2 patch features and a zero-shot prompted anomaly map"
 requires-python = ">=3.11,<3.14"
 authors = [
   { name = "Cubert GmbH", email = "cuvis.ai@cubert-gmbh.de" },
@@ -40,7 +40,7 @@ classifiers = [
 
 dependencies = [
   # Plugins target cuvis-ai-core + cuvis-ai-schemas only (never the high-level cuvis-ai package).
-  # core 0.17.4 is the release the cuvis.next deploy stacks run (class-level EXECUTION_STAGES,
+  # core 0.17.4 is the release the CUVIS.NEXT deploy stacks run (class-level EXECUTION_STAGES,
   # `name`-only base kwargs since 0.15).
   "cuvis-ai-core>=0.17.4",
   "cuvis-ai-schemas>=0.12.0",

@@ -65,7 +65,7 @@ features more than autocast does (median per-token error ~0.5 % vs ~0.1 %). In t
 the stand-rule decisions on 287 validation frames were unchanged; re-validate a pipeline before
 switching it.
 
-Under cuvis.next give deployed pipelines an explicit `engine_dir`: it runs each pipeline session with
+Under CUVIS.NEXT give deployed pipelines an explicit `engine_dir`: it runs each pipeline session with
 its own empty home directory (`HOME` and `USERPROFILE`, on every platform), so the default folder has
 no engines. Build the engines with the same yaml; `build-pipeline` writes them there.
 
@@ -156,7 +156,7 @@ model-weight registry (commit-pinned, sha256-verified, no token needed):
 | `roberta_large` | `cubert-gmbh/roberta-large` (text encoder and tokenizer files) | 1.42 GB | MIT |
 
 Online, the first construction fetches them into the shared cache. An offline deployment
-(`HF_HUB_OFFLINE=1`, e.g. a CuvisNEXT child environment) provisions them once:
+(`HF_HUB_OFFLINE=1`, e.g. a CUVIS.NEXT child environment) provisions them once:
 
 ```bash
 uv run download-model download --plugins-dir . steervit_dinov2_commercial_base vit_base_patch14_dinov2_lvd142m roberta_large
