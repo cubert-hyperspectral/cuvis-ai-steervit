@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.5.1 - 2026-12-18
+
 ### Changed
 - Changed the product names in the README, the package description, a docstring and two comments to capitals (CUVIS.NEXT, CUVIS.AI).
 
