@@ -125,7 +125,7 @@ For a frozen, reproducible install, pin a release tag instead:
 ```yaml
 name: steervit
 repo: "https://github.com/cubert-hyperspectral/cuvis-ai-steervit.git"
-tag: "v0.4.0"
+tag: "v0.5.0"
 package_name: cuvis-ai-steervit
 capabilities:
   - class_name: cuvis_ai_steervit.node.steervit.SteerViTExtractor
