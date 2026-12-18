@@ -254,33 +254,158 @@ def test_the_default_checkpoint_comes_from_the_registry(monkeypatch, tmp_path, r
     loader = _Recorder()
     monkeypatch.setattr(mod, "_build_steervit", loader)
     SteerViTExtractor(name="sv")
-    assert registry == ["steervit_dinov2_base"]
-    assert loader.paths == [str(tmp_path / "cache" / "steervit_dinov2_base" / "weights.bin")]
+    assert registry == ["steervit_dinov2_commercial_base"]
+    assert loader.paths == [
+        str(tmp_path / "cache" / "steervit_dinov2_commercial_base" / "weights.bin")
+    ]
 
 
-@pytest.mark.parametrize("hf_revision", [mod.UPSTREAM_HF_REVISION, mod.FORMER_MIRROR_HF_REVISION])
+@pytest.mark.parametrize(
+    "hf_revision",
+    [mod.UPSTREAM_HF_REVISION, mod.FORMER_MIRROR_HF_REVISION, mod.COMMERCIAL_HF_REVISION],
+)
 def test_the_upstream_file_saved_pipelines_name_resolves_to_the_mirror(
     monkeypatch, registry, no_hub, hf_revision
 ):
     """Pipelines saved before the mirror record the upstream repository and its pinned commit;
     pipelines saved while the mirror was the default may record its commit under the upstream
-    name."""
+    name; a yaml without a revision gets the default one (the commercial mirror's since 0.5.0)."""
     loader = _Recorder()
     monkeypatch.setattr(mod, "_build_steervit", loader)
-    SteerViTExtractor(hf_repo=mod.UPSTREAM_HF_REPO, hf_revision=hf_revision, name="sv")
+    SteerViTExtractor(
+        checkpoint=mod.ORIGINAL_CHECKPOINT,
+        hf_repo=mod.UPSTREAM_HF_REPO,
+        hf_revision=hf_revision,
+        name="sv",
+    )
     assert registry == ["steervit_dinov2_base"]
 
 
 def test_the_upstream_repository_without_a_revision_resolves_to_the_mirror(
     monkeypatch, registry, no_hub
 ):
-    """Pipelines saved before ``hf_revision`` existed record ``hf_repo`` alone (every walnut
-    catalog pipeline does); the revision then takes the node default."""
+    """Pipelines saved before ``hf_revision`` existed record ``checkpoint`` and ``hf_repo`` alone
+    (every walnut catalog pipeline does); the revision then takes the node default."""
     loader = _Recorder()
     monkeypatch.setattr(mod, "_build_steervit", loader)
-    node = SteerViTExtractor(hf_repo=mod.UPSTREAM_HF_REPO, name="sv")
+    node = SteerViTExtractor(
+        checkpoint=mod.ORIGINAL_CHECKPOINT, hf_repo=mod.UPSTREAM_HF_REPO, name="sv"
+    )
     assert registry == ["steervit_dinov2_base"]
     assert node.hparams["hf_revision"] == mod.DEFAULT_HF_REVISION
+
+
+def test_the_original_file_under_the_default_repository_resolves_to_the_original(
+    monkeypatch, registry, no_hub
+):
+    """A yaml that names only the original file keeps getting the original checkpoint."""
+    loader = _Recorder()
+    monkeypatch.setattr(mod, "_build_steervit", loader)
+    SteerViTExtractor(checkpoint=mod.ORIGINAL_CHECKPOINT, name="sv")
+    assert registry == ["steervit_dinov2_base"]
+
+
+def test_the_upstream_repository_without_a_file_gets_the_default_checkpoint(
+    monkeypatch, registry, no_hub
+):
+    """A yaml that names ``JonaRuthardt/SteerViT`` but no file gets the default checkpoint; the
+    upstream repository holds the same commercial files as the mirror."""
+    loader = _Recorder()
+    monkeypatch.setattr(mod, "_build_steervit", loader)
+    SteerViTExtractor(hf_repo=mod.UPSTREAM_HF_REPO, name="sv")
+    assert registry == ["steervit_dinov2_commercial_base"]
+
+
+@pytest.mark.parametrize(
+    ("hparams", "row"),
+    [
+        (
+            {"checkpoint": mod.ORIGINAL_CHECKPOINT, "hf_revision": mod.UPSTREAM_HF_REVISION},
+            "steervit_dinov2_base",
+        ),
+        (
+            {"checkpoint": mod.ORIGINAL_CHECKPOINT, "hf_revision": mod.FORMER_MIRROR_HF_REVISION},
+            "steervit_dinov2_base",
+        ),
+        (
+            {"checkpoint": mod.COMMERCIAL_SMALL_CHECKPOINT, "hf_repo": mod.UPSTREAM_HF_REPO},
+            "steervit_dinov2_commercial_small",
+        ),
+    ],
+)
+def test_a_yaml_without_a_repository_or_a_revision_keeps_its_checkpoint(
+    monkeypatch, registry, no_hub, hparams, row
+):
+    """A hand-written yaml may name the file and a revision but no repository, or the file and a
+    repository but no revision; the missing value takes the node default, which is the commercial
+    mirror and its commit since 0.5.0."""
+    loader = _Recorder()
+    monkeypatch.setattr(mod, "_build_steervit", loader)
+    SteerViTExtractor(name="sv", **hparams)
+    assert registry == [row]
+
+
+@pytest.mark.parametrize(
+    ("hf_repo", "hf_revision"),
+    [
+        (mod.UPSTREAM_HF_REPO, mod.UPSTREAM_HF_REVISION),
+        (mod.UPSTREAM_HF_REPO, mod.FORMER_MIRROR_HF_REVISION),
+        (mod.FORMER_MIRROR_HF_REPO, mod.FORMER_MIRROR_HF_REVISION),
+    ],
+)
+def test_a_commercial_file_at_a_commit_before_0_5_0_is_never_swapped_for_the_original(
+    monkeypatch, tmp_path, registry, hf_repo, hf_revision
+):
+    """The commercial files are not at the commits of 0.4.0 and earlier. A yaml that names one of
+    those commits with a commercial file, or with no file (the default fills in the commercial
+    one), asks the hub for exactly that and fails there; the node never loads the original in its
+    place, whose features differ from what the yaml asked for."""
+    import huggingface_hub
+
+    calls = []
+
+    def _download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / "weights.pth")
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _download)
+    monkeypatch.setattr(mod, "_build_steervit", _Recorder())
+    node = SteerViTExtractor(hf_repo=hf_repo, hf_revision=hf_revision, name="sv")
+    assert registry == [] and node.hparams["checkpoint"] == mod.COMMERCIAL_BASE_CHECKPOINT
+    assert calls == [
+        {
+            "repo_id": hf_repo,
+            "filename": mod.COMMERCIAL_BASE_CHECKPOINT,
+            "revision": hf_revision,
+        }
+    ]
+
+
+@pytest.mark.parametrize("hf_revision", [None, "main"])
+def test_the_original_file_at_a_branch_without_a_repository_comes_from_upstream(
+    monkeypatch, tmp_path, registry, hf_revision
+):
+    """The commercial mirror never held the original file. A yaml that names it and a branch but
+    no repository downloads it from the upstream repository, as up to 0.4.0."""
+    import huggingface_hub
+
+    calls = []
+
+    def _download(**kwargs):
+        calls.append(kwargs)
+        return str(tmp_path / "steervit_dinov2_base.pth")
+
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _download)
+    monkeypatch.setattr(mod, "_build_steervit", _Recorder())
+    node = SteerViTExtractor(checkpoint=mod.ORIGINAL_CHECKPOINT, hf_revision=hf_revision, name="sv")
+    assert calls == [
+        {
+            "repo_id": mod.UPSTREAM_HF_REPO,
+            "filename": mod.ORIGINAL_CHECKPOINT,
+            "revision": hf_revision,
+        }
+    ]
+    assert registry == [] and node.hparams["hf_repo"] == mod.UPSTREAM_HF_REPO
 
 
 def test_another_repository_or_revision_downloads_from_the_hub(monkeypatch, tmp_path, registry):
@@ -511,7 +636,10 @@ def test_the_former_mirror_name_resolves_to_the_original_checkpoint(monkeypatch,
     loader = _Recorder()
     monkeypatch.setattr(mod, "_build_steervit", loader)
     SteerViTExtractor(
-        hf_repo=mod.FORMER_MIRROR_HF_REPO, hf_revision=mod.FORMER_MIRROR_HF_REVISION, name="sv"
+        checkpoint=mod.ORIGINAL_CHECKPOINT,
+        hf_repo=mod.FORMER_MIRROR_HF_REPO,
+        hf_revision=mod.FORMER_MIRROR_HF_REVISION,
+        name="sv",
     )
     assert registry == ["steervit_dinov2_base"]
 

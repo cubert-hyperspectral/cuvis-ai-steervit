@@ -43,21 +43,32 @@ def test_rows_are_registered_at_import():
 
 
 def test_the_default_checkpoint_trunk_and_text_encoder_are_provisioned_with_the_plugin():
-    """The original checkpoint is the default of its selector, the trunk and the text encoder have
-    none; the commercial checkpoints are options, provisioned when a pipeline selects them."""
-    optional = {STEERVIT_COMMERCIAL_SMALL, STEERVIT_COMMERCIAL_BASE}
+    """The commercial base checkpoint is the default of its selector, the trunk and the text encoder
+    have none; the original and the small commercial checkpoints are options, provisioned when a
+    pipeline selects them."""
+    optional = {STEERVIT_CHECKPOINT, STEERVIT_COMMERCIAL_SMALL}
     for entry in WEIGHTS:
         assert ModelWeights.get(entry.name).plugin_default is (entry.name not in optional)
 
 
 def test_the_checkpoint_row_is_what_the_node_asks_for_by_default():
-    entry = ModelWeights.get(STEERVIT_CHECKPOINT).entry
+    entry = ModelWeights.get(STEERVIT_COMMERCIAL_BASE).entry
     assert (entry.repo_id, entry.revision, entry.filename) == (
         mod.DEFAULT_HF_REPO,
         mod.DEFAULT_HF_REVISION,
         mod.DEFAULT_CHECKPOINT,
     )
     assert entry.selected_by == "checkpoint" and entry.default
+
+
+def test_the_original_row_is_the_upstream_file_and_not_the_default():
+    entry = ModelWeights.get(STEERVIT_CHECKPOINT).entry
+    assert (entry.repo_id, entry.revision, entry.filename) == (
+        mod.UPSTREAM_HF_REPO,
+        mod.UPSTREAM_HF_REVISION,
+        mod.ORIGINAL_CHECKPOINT,
+    )
+    assert entry.selected_by == "checkpoint" and not entry.default
 
 
 def test_the_mirrored_model_ids_point_at_declared_rows():
@@ -85,7 +96,7 @@ def test_the_commercial_rows_are_the_apache_mirror_selected_by_checkpoint():
             filename,
         )
         assert entry.license == "Apache-2.0" and entry.selected_by == "checkpoint"
-        assert not entry.default
+        assert entry.default is (name == STEERVIT_COMMERCIAL_BASE)
         assert ModelWeights.get(filename).name == name
         assert (
             mod._REGISTRY_CHECKPOINTS[(COMMERCIAL_HF_REPO, COMMERCIAL_HF_REVISION, filename)]
